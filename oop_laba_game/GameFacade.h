@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include "CommandHistory.h"
+#include "LoggingProxy.h"
 #include <vector>
 
 class GameMediator;
@@ -27,8 +28,8 @@ private:
 	std::shared_ptr<GameMediator> mediator;
 	std::shared_ptr<Handler> handler;
 	std::vector<std::string> commandLog;
+	LoggingProxy logger;
 public:
-	
 	~GameFacade();
 	GameFacade(std::shared_ptr<GameController> gameController);
 	int createUnit(const std::string& type, int x, int y);
@@ -49,4 +50,5 @@ public:
 	void setTerrainMap(TerrainMap* terrainMap);
 
 	void showCommandLog() const;
+	LoggingProxy& getLogger();
 };

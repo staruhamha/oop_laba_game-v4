@@ -4,12 +4,13 @@
 #include <memory>
 #include "Terrain.h"
 #include "NeutralObjects.h"
+class LoggingProxy;
 
 class TerrainMap {
 private:
 	std::vector<std::vector<std::unique_ptr<Terrain>>> map;
 	std::vector<std::vector<std::shared_ptr<NeutralObject>>> neutralObjects;
-
+	LoggingProxy* logger = nullptr;
 public:
 	TerrainMap(int width, int height);
 
@@ -24,6 +25,6 @@ public:
 	void setNeutralObjectAt(int x, int y, std::shared_ptr<NeutralObject> object);
 	int getWidth() const;
 	int getHeight() const;
-
+	void setLogger(LoggingProxy* logger);
 	
 };

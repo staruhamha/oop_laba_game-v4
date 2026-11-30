@@ -2,8 +2,10 @@
 
 #include <memory>
 #include <vector>
+#include <iosfwd>
 #include "Unit.h"
 #include "IObserver.h"
+#include "LoggingProxy.h"
 #include <string>
 
 class Building;
@@ -17,7 +19,7 @@ private:
 	int resources;
 	std::vector<std::shared_ptr<Unit>> units;
 	std::vector<std::shared_ptr<Building>> buildings;
-
+	LoggingProxy* logger = nullptr;
 public:
 	Base(int health, int maxUnits, int defenseLevel, int resources);
 
@@ -46,4 +48,7 @@ public:
 	std::shared_ptr<Building> getBuilding(int buildingId) const;
 	int getBuildingCount() const;
 	const std::vector<std::shared_ptr<Building>>& getBuildings() const;
+	void setLogger(LoggingProxy* logger);
 };
+
+std::ostream& operator<<(std::ostream& os, const Base& base);

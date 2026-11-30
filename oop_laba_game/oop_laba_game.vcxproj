@@ -133,9 +133,13 @@
     <ClCompile Include="CombatSystem.cpp" />
     <ClCompile Include="Command.cpp" />
     <ClCompile Include="CommandHistory.cpp" />
+    <ClCompile Include="ConsoleLogger.cpp" />
+    <ClCompile Include="CsvFormatter.cpp" />
     <ClCompile Include="DamageStrategy.cpp" />
     <ClCompile Include="Energy.cpp" />
     <ClCompile Include="Factories.cpp" />
+    <ClCompile Include="FileLogger.cpp" />
+    <ClCompile Include="FormatterFactory.cpp" />
     <ClCompile Include="GameCommands.cpp" />
     <ClCompile Include="GameController.cpp" />
     <ClCompile Include="GameFacade.cpp" />
@@ -146,11 +150,15 @@
     <ClCompile Include="Handler.cpp" />
     <ClCompile Include="Health.cpp" />
     <ClCompile Include="HealthRestoreStrategy.cpp" />
+    <ClCompile Include="JsonFormatter.cpp" />
+    <ClCompile Include="LogEvent.cpp" />
+    <ClCompile Include="LoggingProxy.cpp" />
     <ClCompile Include="ManaBoost.cpp" />
     <ClCompile Include="ManaBoostStrategy.cpp" />
     <ClCompile Include="MaterialsSystem.cpp" />
     <ClCompile Include="Metal.cpp" />
     <ClCompile Include="NeutralObjects.cpp" />
+    <ClCompile Include="NullLogger.cpp" />
     <ClCompile Include="oop_laba_game.cpp">
       <LanguageStandard Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">stdcpp17</LanguageStandard>
     </ClCompile>
@@ -160,11 +168,12 @@
     <ClCompile Include="TerrainProxy.cpp" />
     <ClCompile Include="TerrainTypes.cpp" />
     <ClCompile Include="Tests.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="TextFormatter.cpp" />
     <ClCompile Include="Unit.cpp" />
     <ClCompile Include="UnitEvent.cpp" />
     <ClCompile Include="UnitFactory.cpp" />
@@ -188,9 +197,13 @@
     <ClInclude Include="CombatSystem.h" />
     <ClInclude Include="Command.h" />
     <ClInclude Include="CommandHistory.h" />
+    <ClInclude Include="ConsoleLogger.h" />
+    <ClInclude Include="CsvFormatter.h" />
     <ClInclude Include="DamageStrategy.h" />
     <ClInclude Include="Energy.h" />
     <ClInclude Include="Factories.h" />
+    <ClInclude Include="FileLogger.h" />
+    <ClInclude Include="FormatterFactory.h" />
     <ClInclude Include="GameCommands.h" />
     <ClInclude Include="GameController.h" />
     <ClInclude Include="GameFacade.h" />
@@ -202,12 +215,18 @@
     <ClInclude Include="Health.h" />
     <ClInclude Include="HealthRestoreStrategy.h" />
     <ClInclude Include="IInteractionStrategy.h" />
+    <ClInclude Include="ILogFormatter.h" />
+    <ClInclude Include="ILogger.h" />
     <ClInclude Include="IObservable.h" />
     <ClInclude Include="IObserver.h" />
+    <ClInclude Include="JsonFormatter.h" />
+    <ClInclude Include="LogEvent.h" />
+    <ClInclude Include="LoggingProxy.h" />
     <ClInclude Include="ManaBoost.h" />
     <ClInclude Include="ManaBoostStrategy.h" />
     <ClInclude Include="Metal.h" />
     <ClInclude Include="NeutralObjects.h" />
+    <ClInclude Include="NullLogger.h" />
     <ClInclude Include="ResourcePoint.h" />
     <ClInclude Include="ResourceStrategy.h" />
     <ClInclude Include="MaterialsSystem.h" />
@@ -216,6 +235,7 @@
     <ClInclude Include="TerrainProxy.h" />
     <ClInclude Include="TerrainTypes.h" />
     <ClInclude Include="Tests.h" />
+    <ClInclude Include="TextFormatter.h" />
     <ClInclude Include="Unit.h" />
     <ClInclude Include="UnitEvent.h" />
     <ClInclude Include="UnitFactory.h" />

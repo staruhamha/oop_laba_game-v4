@@ -1,11 +1,17 @@
 #include "Base.h"
 #include "Factories.h"
 #include <iostream>
+#include <ostream>
 #include "Building.h"
+#include "LogEvent.h"
+#include <string>
 
 Base::Base(int health, int maxUnits, int defenseLevel, int resources) : health(health), maxUnits(maxUnits), unitCount(0), defenseLevel(defenseLevel), resources(resources) {
 }
 
+void Base::setLogger(LoggingProxy* logger) {
+	this->logger = logger;
+}
 
 int Base::getHealth() const {
 	return health;
@@ -15,8 +21,13 @@ int Base::getMaxUnits() const {
 	return maxUnits;
 }
 
-int Base::getDefenseLevel() const {
-	return defenseLevel;
+void Base::setDefenseLevel(int defenseLevel) {
+	this->defenseLevel = defenseLevel;
+
+	if (logger) {
+		logger->log(LogEvent("INFO", "BASE",
+			"Изменён уровень защиты базы: " + std::to_string(defenseLevel)));
+	}
 }
 
 int Base::getResources() const {
@@ -30,14 +41,27 @@ int Base::getUnitCount() const {
 
 void Base::setHealth(int health) {
 	this->health = health;
+
+	if (logger) {
+		logger->log(LogEvent("INFO", "BASE",
+			"Изменено здоровье базы: " + std::to_string(health)));
+	}
 }
 
-void Base::setDefenseLevel(int defenseLevel) {
-	this->defenseLevel = defenseLevel;
+
+int Base::getDefenseLevel() const {
+	return defenseLevel;
 }
+
 
 void Base::addResources(int amount) {
 	resources += amount;
+
+	if (logger) {
+		logger->log(LogEvent("INFO", "BASE",
+			"Изменение ресурсов базы на " + std::to_string(amount) +
+			". Текущее количество: " + std::to_string(resources)));
+	}
 }
 
 const std::vector<std::shared_ptr<Unit>>& Base::getUnits() const {
@@ -49,10 +73,21 @@ void Base::onUnitEvent(const UnitEvent& event) {
 	case UnitEventType::Created:
 		unitCount++;
 		std::cout << "Юнит создан." << std::endl;
+
+		if (logger) {
+			logger->log(LogEvent("INFO", "BASE",
+				"Создан юнит ID: " + std::to_string(event.unitId)));
+		}
 		break;
 
 	case UnitEventType::Damaged:
 		std::cout << "Юнит получил урон: " << event.damage << std::endl;
+
+		if (logger) {
+			logger->log(LogEvent("WARNING", "BASE",
+				"Юнит ID " + std::to_string(event.unitId) +
+				" получил урон: " + std::to_string(event.damage)));
+		}
 		break;
 
 	case UnitEventType::Destroyed:
@@ -60,6 +95,11 @@ void Base::onUnitEvent(const UnitEvent& event) {
 			unitCount--;
 		}
 		std::cout << "Юнит устранён." << std::endl;
+
+		if (logger) {
+			logger->log(LogEvent("INFO", "BASE",
+				"Уничтожен юнит ID: " + std::to_string(event.unitId)));
+		}
 		break;
 	}
 }
@@ -103,7 +143,18 @@ std::shared_ptr<Unit> Base::createUnit(int x, int y, const std::string& type) {
 	}
 
 	std::shared_ptr<Unit> unit = std::move(newUnit);
+
+	if (logger) {
+		unit->setLogger(logger);
+	}
+
 	addUnit(unit);
+
+	if (logger) {
+		logger->log(LogEvent("INFO", "BASE",
+			"База создала юнита: " + unit->getType() +
+			", ID: " + std::to_string(unit->getId())));
+	}
 
 	return unit;
 }
@@ -131,6 +182,11 @@ void Base::removeUnit(int unitId) {
 void Base::addBuilding(const std::shared_ptr<Building>& building) {
 	if (building != nullptr) {
 		buildings.push_back(building);
+
+		if (logger) {
+			logger->log(LogEvent("INFO", "BASE",
+				"Построено здание ID: " + std::to_string(building->getId())));
+		}
 	}
 }
 
@@ -150,4 +206,14 @@ int Base::getBuildingCount() const {
 
 const std::vector<std::shared_ptr<Building>>& Base::getBuildings() const {
 	return buildings;
+}
+
+std::ostream& operator<<(std::ostream& os, const Base& base) {
+	os << "Base Health: " << base.getHealth()
+		<< ", Max Units: " << base.getMaxUnits()
+		<< ", Unit Count: " << base.getUnitCount()
+		<< ", Defense Level: " << base.getDefenseLevel()
+		<< ", Resources: " << base.getResources();
+
+	return os;
 }

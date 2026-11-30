@@ -361,3 +361,66 @@ bool DistributeHandler::handle(const std::string& cmd) {
 	if (next_) return next_->handle(cmd);
 	return false;
 }
+
+LoggingHandler::LoggingHandler(GameFacade* facade) : facade(facade) {
+}
+
+bool LoggingHandler::handle(const std::string& cmd) {
+	std::istringstream stream(cmd);
+	std::string command;
+	std::string type;
+
+	stream >> command;
+
+	if (command == "set_logger") {
+		if (!(stream >> type)) {
+			std::cout << "Не указан тип логгера" << std::endl;
+			return true;
+		}
+
+		if (type != "console" && type != "file" && type != "null") {
+			std::cout << "Неизвестный тип логгера" << std::endl;
+			return true;
+		}
+
+		if (facade == nullptr) return true;
+
+		if (type == "file") {
+			std::string filename;
+
+			if (!(stream >> filename)) {
+				std::cout << "Не указано имя файла" << std::endl;
+				return true;
+			}
+
+			facade->getLogger().setLoggerFromString(type, filename);
+		}
+		else {
+			facade->getLogger().setLoggerFromString(type);
+		}
+
+		std::cout << "Логгер изменён: " << type << std::endl;
+		return true;
+	}
+
+	if (command == "set_format") {
+		if (!(stream >> type)) {
+			std::cout << "Не указан формат логирования" << std::endl;
+			return true;
+		}
+
+		if (type != "text" && type != "json" && type != "csv") {
+			std::cout << "Неизвестный формат логирования" << std::endl;
+			return true;
+		}
+
+		if (facade == nullptr) return true;
+
+		facade->getLogger().setFormatterFromString(type);
+		std::cout << "Формат логирования изменён: " << type << std::endl;
+		return true;
+	}
+
+	if (next_) return next_->handle(cmd);
+	return false;
+}

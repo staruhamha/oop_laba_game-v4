@@ -1,6 +1,7 @@
 #include "BuildingManager.h"
 #include "Buildings.h"
-
+#include "LoggingProxy.h"
+#include "LogEvent.h"
 #include <iostream>
 #include <utility>
 
@@ -32,6 +33,12 @@ shared_ptr<Building> BuildingManager::buildBuilding(const string& buildingType, 
 	buildings.push_back(building);
 	nextBuildingId++;
 
+	if (logger) {
+		logger->log(LogEvent("INFO", "BASE",
+			"Построено здание: " + building->getName() +
+			", ID: " + to_string(building->getId())));
+	}
+
 	return building;
 }
 
@@ -61,6 +68,12 @@ bool BuildingManager::startResearch(int buildingId, const string& researchName) 
 	}
 
 	cout << "Начато исследование: " << researchName << endl;
+
+	if (logger) {
+		logger->log(LogEvent("INFO", "BASE",
+			"Начато исследование: " + researchName));
+	}
+
 	return true;
 }
 
@@ -83,4 +96,8 @@ std::shared_ptr<Building> BuildingManager::getBuildingByType(const std::string& 
 	}
 
 	return nullptr;
+}
+
+void BuildingManager::setLogger(LoggingProxy* logger) {
+	this->logger = logger;
 }

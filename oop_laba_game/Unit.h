@@ -3,11 +3,13 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <iosfwd>
 #include "Health.h"
 #include "Armor.h"
 #include "Attack.h"
 #include "UnitTypeInfo.h"
 #include "IObservable.h"
+#include "LoggingProxy.h"
 
 
 class Unit : public IObservable {
@@ -29,6 +31,7 @@ private:
 	std::shared_ptr<UnitTypeInfo> typeInfo;
 
 	std::vector<IObserver*> observers;
+	LoggingProxy* logger = nullptr;
 
 public:
 	Unit(int x, int y, const Health& health, const Armor& armor, const Attack& attack, UnitType type);
@@ -70,8 +73,10 @@ public:
 	virtual void attack(Unit& target) const = 0;
 
 	const UnitTypeInfo& getTypeInfo() const;
-
+	void setLogger(LoggingProxy* logger);
 	void subscribe(IObserver* observer) override;
 	void unsubscribe(IObserver* observer) override;
 	void notify(const UnitEvent& event) override;
 };
+
+std::ostream& operator<<(std::ostream& os, const Unit& unit);

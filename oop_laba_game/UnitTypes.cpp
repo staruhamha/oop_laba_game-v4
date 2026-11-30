@@ -5,8 +5,7 @@ void Assault::move(int dx, int dy) {
 }
 
 void Assault::attack(Unit& target) const {
-	int damage = calculateDamage();
-	target.takeDamage(damage);
+	Unit::attack(target);
 }
 
 void Assault::takeDamage(int damage) {
@@ -19,8 +18,7 @@ void Marksman::move(int dx, int dy) {
 }
 
 void Marksman::attack(Unit& target) const {
-	int damage = calculateDamage();
-	target.takeDamage(damage);
+	Unit::attack(target);
 }
 
 void Marksman::takeDamage(int damage) {
@@ -33,8 +31,7 @@ void Specialist::move(int dx, int dy) {
 }
 
 void Specialist::attack(Unit& target) const {
-	int damage = calculateDamage();
-	target.takeDamage(damage);
+	Unit::attack(target);
 }
 
 void Specialist::takeDamage(int damage) {
@@ -47,8 +44,7 @@ void JetpackUnit::move(int dx, int dy) {
 }
 
 void JetpackUnit::attack(Unit& target) const {
-	int damage = calculateDamage();
-	target.takeDamage(damage);
+	Unit::attack(target);
 }
 
 void JetpackUnit::takeDamage(int damage) {

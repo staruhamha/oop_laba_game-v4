@@ -5,12 +5,13 @@
 #include "Base.h"
 #include "TerrainMap.h"
 #include "Factories.h"
+#include "LoggingProxy.h"
 
 class GameController {
 private:
 	std::shared_ptr<Base> base;
 	std::shared_ptr<TerrainMap> terrainMap;
-
+	LoggingProxy* logger = nullptr;
 public:
 	GameController(int baseHealth, int maxUnits, int defenseLevel, int resources, int mapWidth, int mapHeight);
 
@@ -29,4 +30,5 @@ public:
 	bool moveUnit(Unit& unit, int dx, int dy);
 	bool removeDestroyedUnit(const Unit& unit);
 	bool interactWithObject(Unit& unit);
+	void setLogger(LoggingProxy* logger);
 };

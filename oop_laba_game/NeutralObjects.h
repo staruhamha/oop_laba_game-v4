@@ -1,16 +1,18 @@
 #pragma once
 
 #include <memory>
+#include <iosfwd>
 #include "IInteractionStrategy.h"
 #include "Base.h"
 #include "Unit.h"
+#include "LoggingProxy.h"
 
 class NeutralObject {
 protected:
 	std::shared_ptr<IInteractionStrategy> strategy;
 
 	void applyStrategy(Unit& unit);
-
+	LoggingProxy* logger = nullptr;
 public:
 	NeutralObject(std::shared_ptr<IInteractionStrategy> strategy);
 
@@ -22,6 +24,7 @@ public:
 	virtual ~NeutralObject() = default;
 
 	virtual void interact(Unit& unit) = 0;
+	void setLogger(LoggingProxy* logger);
 };
 
 
@@ -65,3 +68,5 @@ public:
 
 	void operator/(Unit& unit);
 };
+
+std::ostream& operator<<(std::ostream& os, const NeutralObject& object);

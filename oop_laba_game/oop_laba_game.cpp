@@ -10,6 +10,7 @@
 #include "Base.h"
 #include "GameController.h"
 #include <Windows.h>
+#include "Tests.h"
 
 using namespace std;
 
@@ -159,6 +160,8 @@ int main() {
     auto gameController = std::make_shared<GameController>(1000, 5, 0, 100, 15, 15);
     GameFacade game(gameController);
 
+    gameController->setLogger(&game.getLogger());
+
     GameField gameField(15, 15);
     TerrainMap& terrainMap = gameController->getTerrainMap();
 
@@ -176,6 +179,7 @@ int main() {
         cout << "2. Боевые действия\n";
         cout << "3. Управление базой\n";
         cout << "4. Просмотр статистики\n";
+        cout << "5. Тестирование логирования\n";
         cout << "0. Выход\n";
 
         cin >> choice;
@@ -206,7 +210,13 @@ int main() {
             runScenario(game, gameField, terrainMap, "Просмотр статистики", 4);
             break;
         }
-
+        
+        case 5: {
+            runTests();
+            cout << "\nНажми Enter для продолжения";
+            cin.get();
+            break;
+        }
         default: {
             cout << "Неверный пункт меню\n";
             cin.get();

@@ -1,5 +1,6 @@
 #include "GameController.h"
 #include "NeutralObjects.h"
+#include "LogEvent.h"
 #include <iostream>
 
 GameController::GameController(int baseHealth, int maxUnits, int defenseLevel, int resources, int mapWidth, int mapHeight) {
@@ -15,13 +16,20 @@ const Base& GameController::getBase() const {
 	return *base;
 }
 
-
 TerrainMap& GameController::getTerrainMap() {
 	return *terrainMap;
 }
 
 const TerrainMap& GameController::getTerrainMap() const {
 	return *terrainMap;
+}
+
+void GameController::setLogger(LoggingProxy* logger) {
+	this->logger = logger;
+
+	for (const auto& unit : base->getUnits()) {
+		unit->setLogger(logger);
+	}
 }
 
 std::shared_ptr<Unit> GameController::createUnit(const UnitFactory& factory, int x, int y, const std::string& type) {
@@ -32,7 +40,18 @@ std::shared_ptr<Unit> GameController::createUnit(const UnitFactory& factory, int
 	}
 
 	std::shared_ptr<Unit> sharedUnit = std::move(unit);
+
+	if (logger) {
+		sharedUnit->setLogger(logger);
+	}
+
 	base->addUnit(sharedUnit);
+
+	if (logger) {
+		logger->log(LogEvent("INFO", "GameController",
+			"Создан юнит: " + sharedUnit->getType() +
+			", ID: " + std::to_string(sharedUnit->getId())));
+	}
 
 	std::cout << "Создан юнит с ID: " << sharedUnit->getId() << std::endl;
 
@@ -46,6 +65,12 @@ bool GameController::moveUnit(Unit& unit, int dx, int dy) {
 	if (newX < 0 || newY < 0 ||
 		newX >= terrainMap->getWidth() || newY >= terrainMap->getHeight()) {
 		std::cout << "Нельзя переместиться за пределы карты." << std::endl;
+
+		if (logger) {
+			logger->log(LogEvent("WARNING", "GameController",
+				"Юнит ID " + std::to_string(unit.getId()) + " попытался выйти за пределы карты"));
+		}
+
 		return false;
 	}
 
@@ -53,6 +78,12 @@ bool GameController::moveUnit(Unit& unit, int dx, int dy) {
 
 	if (terrain == nullptr) {
 		std::cout << "В этой клетке не задан ландшафт." << std::endl;
+
+		if (logger) {
+			logger->log(LogEvent("WARNING", "GameController",
+				"Для клетки перемещения юнита не задан ландшафт"));
+		}
+
 		return false;
 	}
 
@@ -60,6 +91,12 @@ bool GameController::moveUnit(Unit& unit, int dx, int dy) {
 
 	if (!terrain->isPassable(type)) {
 		std::cout << "Юнит не может пройти через этот ландшафт." << std::endl;
+
+		if (logger) {
+			logger->log(LogEvent("WARNING", "GameController",
+				"Юнит ID " + std::to_string(unit.getId()) + " не может пройти через ландшафт"));
+		}
+
 		return false;
 	}
 
@@ -95,6 +132,10 @@ bool GameController::interactWithObject(Unit& unit) {
 		return false;
 	}
 
+	if (logger) {
+		object->setLogger(logger);
+	}
+
 	if (SupplyCrate* crate = dynamic_cast<SupplyCrate*>(object)) {
 		*crate + unit;
 	}
@@ -111,6 +152,7 @@ bool GameController::interactWithObject(Unit& unit) {
 		std::cout << "Неизвестный тип нейтрального объекта." << std::endl;
 		return false;
 	}
+
 	std::cout << "Юнит взаимодействовал с нейтральным объектом." << std::endl;
 
 	return true;

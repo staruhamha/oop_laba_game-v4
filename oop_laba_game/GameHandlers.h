@@ -94,3 +94,12 @@ public:
 	DistributeHandler(GameFacade* facade);
 	bool handle(const std::string& cmd) override;
 };
+
+class LoggingHandler : public Handler {
+private:
+	GameFacade* facade;
+
+public:
+	LoggingHandler(GameFacade* facade);
+	bool handle(const std::string& cmd) override;
+};

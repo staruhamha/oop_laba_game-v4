@@ -1,5 +1,8 @@
 #include "Unit.h"
 #include <algorithm>
+#include <ostream>
+#include "LoggingProxy.h"
+#include "LogEvent.h"
 
 namespace {
     int nextUnitId = 1;
@@ -34,6 +37,12 @@ const std::string& Unit::getCurrentOrder() const {
 
 void Unit::setCurrentOrder(const std::string& order) {
     currentOrder = order;
+
+    if (logger) {
+        logger->log(LogEvent("INFO", "Unit",
+            "Юнит ID " + std::to_string(id) +
+            " получил приказ: " + order));
+    }
 }
 
 const Health& Unit::getHealth() const
@@ -58,6 +67,12 @@ int Unit::getMana() const {
 void Unit::increaseMana(int amount) {
     if (amount > 0) {
         mana += amount;
+
+        if (logger) {
+            logger->log(LogEvent("INFO", "UNIT",
+                "Юнит ID " + std::to_string(id) +
+                " увеличил ману на " + std::to_string(amount)));
+        }
     }
 }
 
@@ -76,18 +91,36 @@ int Unit::getEnergy() const {
 void Unit::addWood(int amount) {
     if (amount > 0) {
         wood += amount;
+
+        if (logger) {
+            logger->log(LogEvent("INFO", "UNIT",
+                "Юнит ID " + std::to_string(id) +
+                " получил дерево: " + std::to_string(amount)));
+        }
     }
 }
 
 void Unit::addMetal(int amount) {
     if (amount > 0) {
         metal += amount;
+
+        if (logger) {
+            logger->log(LogEvent("INFO", "UNIT",
+                "Юнит ID " + std::to_string(id) +
+                " получил металл: " + std::to_string(amount)));
+        }
     }
 }
 
 void Unit::addEnergy(int amount) {
     if (amount > 0) {
         energy += amount;
+
+        if (logger) {
+            logger->log(LogEvent("INFO", "UNIT",
+                "Юнит ID " + std::to_string(id) +
+                " получил энергию: " + std::to_string(amount)));
+        }
     }
 }
 
@@ -95,6 +128,13 @@ void Unit::move(int dx, int dy)
 {
     x += dx;
     y += dy;
+
+    if (logger) {
+        logger->log(LogEvent("INFO", "UNIT",
+            "Юнит ID " + std::to_string(id) +
+            " переместился на (" + std::to_string(x) +
+            ", " + std::to_string(y) + ")"));
+    }
 }
 
 void Unit::takeDamage(int damage) {
@@ -105,8 +145,19 @@ void Unit::takeDamage(int damage) {
 
     notify(UnitEvent(UnitEventType::Damaged, id, remainDamage));
 
+    if (logger) {
+        logger->log(LogEvent("WARNING", "UNIT",
+            "Юнит ID " + std::to_string(id) +
+            " получил урон: " + std::to_string(remainDamage)));
+    }
+
     if (wasAlive && health.isZero()) {
         notify(UnitEvent(UnitEventType::Destroyed, id, 0));
+
+        if (logger) {
+            logger->log(LogEvent("ALERT", "UNIT",
+                "Юнит ID " + std::to_string(id) + " уничтожен"));
+        }
     }
 }
 
@@ -117,17 +168,40 @@ void Unit::takeDamageAfterArmor(int damage) {
 
     notify(UnitEvent(UnitEventType::Damaged, id, damage));
 
+    if (logger) {
+        logger->log(LogEvent("WARNING", "UNIT",
+            "Юнит ID " + std::to_string(id) +
+            " получил урон: " + std::to_string(damage)));
+    }
+
     if (wasAlive && health.isZero()) {
         notify(UnitEvent(UnitEventType::Destroyed, id, 0));
+
+        if (logger) {
+            logger->log(LogEvent("ALERT", "UNIT",
+                "Юнит ID " + std::to_string(id) + " уничтожен"));
+        }
     }
 }
 
 void Unit::restoreHealth(int amount) {
     health.increase(amount);
+
+    if (logger && amount > 0) {
+        logger->log(LogEvent("INFO", "UNIT",
+            "Юнит ID " + std::to_string(id) +
+            " восстановил здоровье на " + std::to_string(amount)));
+    }
 }
 
 void Unit::increaseAttack(int amount) {
     attackComponent.setDamage(attackComponent.getDamage() + amount);
+
+    if (logger && amount > 0) {
+        logger->log(LogEvent("INFO", "UNIT",
+            "Юнит ID " + std::to_string(id) +
+            " увеличил атаку на " + std::to_string(amount)));
+    }
 }
 
 int Unit::calculateDamage() const {
@@ -137,10 +211,21 @@ int Unit::calculateDamage() const {
 void Unit::attack(Unit& target) const {
     int damage = calculateDamage();
     target.takeDamage(damage);
+
+    if (logger) {
+        logger->log(LogEvent("INFO", "UNIT",
+            "Юнит ID " + std::to_string(id) +
+            " атаковал юнита ID " + std::to_string(target.getId()) +
+            ", нанесённый урон: " + std::to_string(damage)));
+    }
 }
 
 const UnitTypeInfo& Unit::getTypeInfo() const {
     return *typeInfo;
+}
+
+void Unit::setLogger(LoggingProxy* logger) {
+    this->logger = logger;
 }
 
 void Unit::subscribe(IObserver* observer) {
@@ -160,4 +245,17 @@ void Unit::notify(const UnitEvent& event) {
     for (IObserver* observer : observersCopy) {
         observer->onUnitEvent(event);
     }
+}
+
+std::ostream& operator<<(std::ostream& os, const Unit& unit) {
+    os << "Unit ID: " << unit.getId()
+        << ", Type: " << unit.getType()
+        << ", Position: (" << unit.getX() << ", " << unit.getY() << ")"
+        << ", Health: " << unit.getHealth().getCurrentHealth()
+        << "/" << unit.getHealth().getMaxHealth()
+        << ", Armor: " << unit.getArmor().getCurrentArmor()
+        << "/" << unit.getArmor().getMaxArmor()
+        << ", Attack: " << unit.getAttack().getDamage();
+
+    return os;
 }

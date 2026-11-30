@@ -9,10 +9,15 @@
 #include "CombatSystem.h"
 #include "BuildingManager.h"
 #include "GameController.h"
+#include "LogEvent.h"
 #include <iostream>
 
 GameFacade::GameFacade(std::shared_ptr<GameController> gameController) : gameController(gameController) {
-
+	logger.setLoggerFromString("console");
+	logger.setFormatterFromString("text");
+	gameController->setLogger(&logger);
+	gameController->getBase().setLogger(&logger);
+	gameController->getTerrainMap().setLogger(&logger);
 	unitManager = std::make_unique<UnitManager>(&gameController->getBase());
 	materialsSystem = std::make_unique<MaterialsSystem>(1000, 100, 100);
 
@@ -21,7 +26,9 @@ GameFacade::GameFacade(std::shared_ptr<GameController> gameController) : gameCon
 	materialsSystem->addResourcePoint("Energy", 100);
 
 	combatSystem = std::make_unique<CombatSystem>();
+	combatSystem->setLogger(&logger);
 	buildingManager = std::make_unique<BuildingManager>();
+	buildingManager->setLogger(&logger);
 
 	mediator = std::make_shared<GameMediator>(
 		&gameController->getBase(),
@@ -43,6 +50,7 @@ GameFacade::GameFacade(std::shared_ptr<GameController> gameController) : gameCon
 	auto produceHandler = std::make_shared<ProduceHandler>(this);
 	auto statsHandler = std::make_shared<StatsHandler>(this);
 	auto distributeHandler = std::make_shared<DistributeHandler>(this);
+	auto loggingHandler = std::make_shared<LoggingHandler>(this);
 
 	createHandler->setNext(moveHandler);
 	moveHandler->setNext(attackHandler);
@@ -53,6 +61,7 @@ GameFacade::GameFacade(std::shared_ptr<GameController> gameController) : gameCon
 	buildHandler->setNext(researchHandler);
 	researchHandler->setNext(produceHandler);
 	produceHandler->setNext(statsHandler);
+	statsHandler->setNext(loggingHandler);
 
 	handler = createHandler;
 
@@ -130,14 +139,21 @@ bool GameFacade::processInput(const std::string& input) {
 		result = handler->handle(input);
 	}
 
+	bool loggingCommand =
+		input.rfind("set_logger ", 0) == 0 ||
+		input.rfind("set_format ", 0) == 0;
+
 	if (!result) {
 		commandLog.push_back("Неизвестная команда: " + input);
+		logger.log(LogEvent("WARNING", "USER", "Неизвестная команда: " + input));
 	}
-	else if (mediator->wasLastOperationSuccessful()) {
+	else if (loggingCommand || input == "stats" || mediator->wasLastOperationSuccessful()) {
 		commandLog.push_back("Успешно: " + input);
+		logger.log(LogEvent("INFO", "USER", "Успешно выполнена команда: " + input));
 	}
 	else {
 		commandLog.push_back("Не выполнено: " + input);
+		logger.log(LogEvent("WARNING", "USER", "Не удалось выполнить команду: " + input));
 	}
 
 	return result;
@@ -145,6 +161,10 @@ bool GameFacade::processInput(const std::string& input) {
 
 Base* GameFacade::getBase() const {
 	return &gameController->getBase();
+}
+
+LoggingProxy& GameFacade::getLogger() {
+	return logger;
 }
 
 void GameFacade::setTerrainMap(TerrainMap* terrainMap) {
